@@ -12,6 +12,7 @@ version: "1.0.0"
 date-released: "2026-12-23"
 license: "MIT"
 repository-code: "https://github.com/xiewenhan228-create/gaussian-catalan-lean4"
+doi: "10.5281/zenodo.25576215"
 keywords:
   - "Catalan equation"
   - "Gaussian integers"
