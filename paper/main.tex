@@ -1,0 +1,397 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\fi
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=3.5em
+
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\RePart}{Re}
+\DeclareMathOperator{\ImPart}{Im}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\PP}{\mathbb{P}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% === Author & Repository Metadata Macros ===
+\newcommand{\PaperAuthor}{Wenhan Xie}
+\newcommand{\PaperAffiliation}{Independent Researcher, Langfang, Hebei, China}
+\newcommand{\PaperEmail}{xiewenhan228@gmail.com}
+\newcommand{\PaperORCID}{0009-0003-1037-3361}
+\newcommand{\RepoURL}{https://github.com/xiewenhan228-create/gaussian-catalan-lean4}
+
+\title{\textbf{The Generalized Signed Catalan Equation over the Gaussian Integers:\\
+Complete Classification via Arithmetic Tensor Geometry and Lean~4 Formalization}}
+
+\author{\PaperAuthor\\
+\small \PaperAffiliation\\
+\small \texttt{\PaperEmail} \quad|\quad ORCID: \texttt{\PaperORCID}}
+
+\date{December 23, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\G = \Z[i]$ ($i^2 + 1 = 0$) denote the ring of Gaussian integers. We study the generalized signed Catalan equation $\epsilon \alpha^m + \delta \beta^n = 1$ ($\epsilon, \delta \in \{+1, -1\}$) in nonzero elements $\alpha, \beta \in \G \setminus \{0\}$ across all exponents $m, n \ge 2$. In 2011, Pandey and Balasubramanian classified the classical equation $\alpha^m - \beta^n = 1$ over $\Z[i]$ when at least one exponent is even, leaving the odd--odd high-exponent regime open. Without invoking unproved conjectures such as $abc$ or the Generalized Riemann Hypothesis, and isolating as an explicit analytic input the Cover-$X$ absolute spectral height inequality of the December 2026 Arithmetic Tensor Geometry (ATG) preprints \cite{OAI-Height,OAI-Beal} specialized to $\Q(i)$ (\texttt{CoverXGaussianSpec}), we obtain a complete classification of all nonzero solutions across \emph{all} exponents $m, n \ge 2$ and \emph{all} sign pairs $(\epsilon, \delta) \in \{\pm 1\}^2$ with zero excluded subfamilies. Specifically, we prove that for all high exponents $m \ge 3$ and $n \ge 3$ (and all signs), $\epsilon \alpha^m + \delta \beta^n = 1$ has \emph{zero} nonzero solutions in $\Z[i] \setminus \{0\}$. Across all $m, n \ge 2$, there are exactly $48$ signed solutions ($12$ solutions to the classical equation $\alpha^m - \beta^n = 1$), consisting of $16$ elliptic $\{2, 3\}$ solutions and $32$ ramified $\{2, 5\}$ solutions induced by $2 = -i(1+i)^2$ (such as $(i-1)^5 - (i-2)^2 = 1$). Six infinite-family impossibility and classification theorems---covering unit and mixed-solution absence, all even--even pairs $(2k, 2\ell)$ across all four sign combinations, all equal odd exponents $(2r+1, 2r+1) \ge 3$, elliptic $\{2, 3\}$ rational-chord $2$-isogeny descent, $\gamma_2^p - \gamma_1^p = 2$, and $\{3, p\}$ for $3 \nmid \beta$---together with exact rational Taylor height enclosures are proved unconditionally. The entire deduction comprises $8{,}241$ lines of dependency-free \texttt{Lean~4} (\texttt{v4.37.1}) code across $13$ modules with zero \texttt{sorry} placeholders outside the standalone challenge contract and zero custom axioms, independently verified across three proof kernels (\texttt{Lean~4.37.1}, \texttt{con-ron}, and \texttt{nanoda}).
+
+\medskip\noindent
+\textbf{2020 Mathematics Subject Classification:} Primary 11D61, 11D41; Secondary 11R11, 68V20.\\
+\textbf{Keywords:} Catalan equation, Gaussian integers, exponential Diophantine equations, elliptic curves and isogenies, Arithmetic Tensor Geometry, Lean~4 formalization.\\
+\textbf{Formalization Archive:} \expandafter\url\expandafter{\RepoURL}.
+\end{abstract}
+
+\section{Introduction and Statement of Main Results}
+
+Mih\u{a}ilescu's 2002 theorem \cite{Mihailescu} confirming Catalan's 1844 conjecture \cite{Catalan} established that $3^2 - 2^3 = 1$ is the unique nontrivial solution in rational integers to $a^m - b^n = 1$ ($a, b > 1$, $m, n > 1$). Over the ring of integers $\mathcal{O}_K$ of an algebraic number field $K$, Brindza, Gy\H{o}ry, and Tijdeman \cite{BGT} proved via linear forms in logarithms that $\alpha^m - \beta^n = 1$ admits only finitely many non-root-of-unity solutions, yet Baker-type effective bounds exceed $\exp(10^{30})$ and preclude explicit enumeration. Over the Gaussian integers $\G = \Z[i]$ ($i^2 + 1 = 0$), Pandey and Balasubramanian \cite{PB} classified in 2011 all solutions to the classical equation $\alpha^m - \beta^n = 1$ in which at least one of $m, n$ is even, discovering eight remarkable $\{2, 5\}$ solutions such as $(i-1)^5 - (i-2)^2 = 1$ alongside four $\{2, 3\}$ solutions, while leaving the odd--odd regime ($m, n \ge 3$ both odd) open for fifteen years.
+
+In a companion work \cite{Xie-Eisenstein}, we studied the generalized signed Catalan equation
+\begin{equation}\label{eq:signed-catalan}
+  \epsilon \alpha^m + \delta \beta^n = 1 \qquad \bigl(\alpha, \beta \in \mathcal{O}_K \setminus \{0\},\ m, n \ge 2,\ \epsilon, \delta \in \{+1, -1\}\bigr)
+\end{equation}
+over the Eisenstein integers $\Z[\zeta_3]$, where ramification of $3 = -(\zeta_3 - \zeta_3^2)^2$ lifts $9 - 8 = 1$ into a high-exponent $(4, 3)$ solution family while sixth roots of unity generate infinite cyclotomic unit families $(-\zeta_3) + (-\zeta_3^2) = 1$.
+
+In the present paper we resolve equation~\eqref{eq:signed-catalan} completely over the Gaussian integers $\G = \Z[i] = \{a + bi : a, b \in \Z\}$, across \emph{all} exponents $m, n \ge 2$ and \emph{all} sign pairs $(\epsilon, \delta) \in \{+1, -1\}^2$, with zero excluded subfamilies. Recall that $\G$ is Euclidean with respect to the algebraic norm
+\[
+  N(a + bi) = |a + bi|^2 = a^2 + b^2 \in \Z_{\ge 0},
+\]
+and is therefore a unique factorization domain with four units
+\[
+  \G^\times = \{\gamma \in \G : N(\gamma) = 1\} = \{1,\ -1,\ i,\ -i\}.
+\]
+The rational prime $2$ ramifies in $\G$ as $2 = -i\pi_2^2$, where $\pi_2 := 1 + i$ satisfies $\pi_2^2 = 2i$, $N(\pi_2) = 2$, and $\G/\pi_2\G \cong \F_2$. Every nonzero non-unit $\gamma \in \G \setminus (\{0\} \cup \G^\times)$ satisfies $N(\gamma) \ge 2$, and no element of $\G$ has norm $3$ since $a^2 + b^2 \equiv 0, 1, 2 \not\equiv 3 \pmod{4}$. In particular, the rational prime $3$ remains inert in $\G$ with $N(3) = 9$ and $\G/3\G \cong \F_9$.
+
+As in \cite{Xie-Eisenstein}, we isolate the upstream Cover-$X$ spectral height inequality on $\PP^1$ \cite[Theorem~3.3]{OAI-Height} and its degree-$12$ local loss bounds \cite[Sections~3--7]{OAI-Beal} within the ATG framework \cite{OAI-ATG} as an explicit proposition-valued hypothesis structure \texttt{CoverXGaussianSpec} (Proposition~\ref{prop:atg-bound} and Remark~\ref{rem:coverx-spec}), and mark every theorem that holds unconditionally without \texttt{CoverXGaussianSpec}.
+
+\begin{theorem}[{Complete elimination of high exponents over $\Z[i]$, conditional on \texttt{CoverX\allowbreak Gaussian\allowbreak Spec}}]\label{thm:main1}
+Assume \emph{\texttt{CoverXGaussianSpec}} (Proposition~\ref{prop:atg-bound}). For all integers $m \ge 3$ and $n \ge 3$ and all sign pairs $\epsilon, \delta \in \{+1, -1\}$, the equation $\epsilon \alpha^m + \delta \beta^n = 1$ admits \textbf{no nonzero solutions} $(\alpha, \beta) \in (\Z[i] \setminus \{0\})^2$.
+\end{theorem}
+
+\begin{theorem}[{Complete signed classification across all $m, n \ge 2$, conditional on \texttt{CoverX\allowbreak Gaussian\allowbreak Spec}}]\label{thm:main2}
+Assume \emph{\texttt{CoverXGaussianSpec}}. Let $m, n \ge 2$ be integers, $\epsilon, \delta \in \{+1, -1\}$, and $\alpha, \beta \in \Z[i] \setminus \{0\}$. Then $\epsilon \alpha^m + \delta \beta^n = 1$ holds if and only if $(m, n, \epsilon, \delta, \alpha, \beta)$ belongs to one of the following $48$ tuples supported exclusively on $\{m, n\} \in \{\{2, 3\}, \{2, 5\}\}$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textbf{Elliptic $\{2, 3\}$ family ($16$ signed solutions, proved unconditionally):}
+  \begin{itemize}
+    \item $(m, n) = (2, 3)$ ($8$ solutions): either $\epsilon = +1$, $\alpha \in \{3, -3\}$, and $\beta = -2\delta$; or $\epsilon = -1$, $\alpha \in \{3i, -3i\}$, and $\beta = -2\delta$ (all realizing $9 - 8 = 1$).
+    \item $(m, n) = (3, 2)$ ($8$ solutions): obtained from $(2, 3)$ by swapping $(m, \epsilon, \alpha) \leftrightarrow (n, \delta, \beta)$.
+  \end{itemize}
+  \item \textbf{Ramified $\{2, 5\}$ family ($32$ signed solutions, induced by $2 = -i(1+i)^2$):}
+  \begin{itemize}
+    \item $(m, n) = (2, 5)$ ($16$ solutions):
+    \begin{align*}
+      \epsilon = +1 &: (\alpha, \beta) \in \bigl\{(\pm(1 + 2i),\ \delta(-1 + i)),\ (\pm(1 - 2i),\ \delta(-1 - i))\bigr\} && (8\text{ solutions}),\\
+      \epsilon = -1 &: (\alpha, \beta) \in \bigl\{(\pm(2 - i),\ \delta(-1 + i)),\ (\pm(2 + i),\ \delta(-1 - i))\bigr\} && (8\text{ solutions}),
+    \end{align*}
+    each realizing $(-3 \pm 4i) + (4 \mp 4i) = 1$.
+    \item $(m, n) = (5, 2)$ ($16$ solutions): obtained from $(2, 5)$ by swapping $(m, \epsilon, \alpha) \leftrightarrow (n, \delta, \beta)$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[{Classical Catalan equation $\alpha^m - \beta^n = 1$ over $\Z[i]$, conditional on \texttt{CoverX\allowbreak Gaussian\allowbreak Spec}}]\label{cor:classical}
+Assume \emph{\texttt{CoverXGaussianSpec}}. Across \emph{all} integers $m, n \ge 2$, the classical Catalan equation $\alpha^m - \beta^n = 1$ in $\Z[i] \setminus \{0\}$ has \textbf{no odd--odd solutions} and admits exactly the $12$ solutions
+\begin{align*}
+  (m, n) = (2, 3) &: (\alpha, \beta) \in \{(3, 2),\ (-3, 2)\},\\
+  (m, n) = (3, 2) &: (\alpha, \beta) \in \{(-2, 3i),\ (-2, -3i)\},\\
+  (m, n) = (2, 5) &: (\alpha, \beta) \in \{(\pm(1 + 2i), 1 - i),\ (\pm(1 - 2i), 1 + i)\},\\
+  (m, n) = (5, 2) &: (\alpha, \beta) \in \{(-1 + i, \pm(2 - i)),\ (-1 - i, \pm(2 + i))\}.
+\end{align*}
+\end{corollary}
+
+\begin{remark}[{Arithmetic duality between $\Z[i]$ and $\Z[\zeta_3]$}]\label{rem:duality}
+Comparing Theorems~\ref{thm:main1}--\ref{thm:main2} with their Eisenstein counterparts \cite{Xie-Eisenstein} reveals four clean structural contrasts:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Ramification shift $(4, 3) \leftrightarrow (2, 5)$:} Over $\Z[\zeta_3]$, $3 = -\rho^2$ ramifies and lifts $9 = \rho^4$ to $(4, 3)$, while $2$ is inert. Over $\Z[i]$, $3$ is inert ($9$ is not a fourth power in $\Z[i]$), while $2 = -i\pi_2^2$ ramifies and produces $\pi_2^5 = -4\pi_2 = -4 - 4i$, whose distance $1$ from $(2 - i)^2 = 3 - 4i$ generates the $32$ signed $\{2, 5\}$ solutions and leaves $m, n \ge 3$ completely empty.
+  \item \emph{Sign absorption via $i^2 = -1$:} Because $-1 = i^2$ is a square in $\Z[i]$, every signed even--even equation $\epsilon\alpha^{2k} + \delta\beta^{2\ell} = 1$ collapses unconditionally to $X^2 - Y^2 = 1$ (Proposition~\ref{prop:even-even}), eliminating at a stroke both the $(2, 4)$ elliptic descent on $E_4$ and the $7.23$-million-point $(4, 4)$ lattice search required over $\Z[\zeta_3]$, and avoiding any $\Z[\zeta_{12}]$-type open degree-$2$ branch since $X^2 + 1 = (X - i)(X + i)$ already splits inside $\Z[i]$.
+  \item \emph{Absence of unit solutions:} Unlike $\Z[\zeta_3]^\times$ where $(-\zeta_3) + (-\zeta_3^2) = 1$, no two fourth roots of unity in $\{\pm 1, \pm i\}$ sum to $1$.
+  \item \emph{Uniform odd--odd parity collapse:} Because $\RePart(z) \in \Z$ for $z \in \Z[i]$, adjacent elements satisfy $N(z + 1) - N(z) = 2\RePart(z) + 1 \equiv 1 \pmod{2}$, eliminating all equal odd exponents $(2r+1, 2r+1) \ge 3$ (including $(3, 3)$) uniformly without Gauss cyclotomic cubic descent or Newton--Waring power-sum expansions.
+\end{enumerate}
+\end{remark}
+
+\section{Absence of Unit Solutions and Cover-\texorpdfstring{$X$}{X} Height Bounds over \texorpdfstring{$\Q(i)$}{Q(i)}}
+
+\begin{lemma}[Complete absence of unit and mixed solutions; unconditional]\label{lem:units}
+Let $\alpha, \beta \in \G \setminus \{0\}$, $m, n \ge 2$, and $\epsilon, \delta \in \{\pm 1\}$ satisfy $\epsilon \alpha^m + \delta \beta^n = 1$. Then neither $\alpha$ nor $\beta$ is a unit; equivalently, $N(\alpha) \ge 2$ and $N(\beta) \ge 2$.
+\end{lemma}
+
+\begin{proof}
+First observe that $\delta z^2 \ne 2$ for every $z \in \G$ and $\delta \in \{\pm 1\}$: taking norms would force $N(z)^2 = 4 \Rightarrow N(z) = 2$, so $z \in \{\pm 1 \pm i\}$ and $z^2 \in \{\pm 2i\}$, whence $\delta z^2 = \pm 2i \ne 2$.
+
+Now suppose $\alpha \in \G^\times$, so $u := \epsilon \alpha^m \in \G^\times = \{1, -1, i, -i\}$ and $\delta \beta^n = 1 - u$ has norm $N(\beta)^n = N(1 - u)$. Testing all four units:
+\begin{itemize}
+  \item $u = 1 \implies \delta\beta^n = 0 \implies \beta = 0$, excluded;
+  \item $u = -1 \implies \delta\beta^n = 2 \implies N(\beta)^n = 4$; since $N(\beta) \in \Z_{\ge 1}$ and $n \ge 2$, this forces $N(\beta) = 2$ and $n = 2$, contradicting $\delta\beta^2 \ne 2$;
+  \item $u = \pm i \implies \delta\beta^n = 1 \mp i \implies N(\beta)^n = 2$, impossible for $N(\beta) \in \Z_{\ge 1}$ and $n \ge 2$ (as $1^n = 1$ and $x^n \ge 2^2 = 4$ for $x \ge 2$).
+\end{itemize}
+By symmetry ($\epsilon\alpha^m + \delta\beta^n = \delta\beta^n + \epsilon\alpha^m = 1$), $\beta \notin \G^\times$ as well, so $N(\alpha) \ge 2$ and $N(\beta) \ge 2$.
+\end{proof}
+
+Three nonzero Gaussian integers $T_1, T_2, T_3 \in \G \setminus \{0\}$ form a \emph{primitive sum} if $T_1 + T_2 + T_3 = 0$ and $\gcd_\G(T_j, T_k) = 1$ for $j \ne k$. An element $T \in \G \setminus \{0\}$ is \emph{$r$-full} ($r \in \{3, 4\}$) if every prime $\varpi \in \G$ dividing $T$ satisfies $\varpi^r \mid T$, and \emph{$4$-full away from $\pi_2$} if every prime $\varpi \nmid \pi_2$ dividing $T$ satisfies $\varpi^4 \mid T$.
+
+\begin{proposition}[Catalan-specialized Cover-$X$ spectral height bounds over $\Q(i)$]\label{prop:atg-bound}
+Assume the Cover-$X$ absolute spectral height inequality \cite[Theorem~3.3]{OAI-Height} and the degree-$12$ Cover-$X$ local loss framework \cite[Sections~3--7]{OAI-Beal}. Let $T_1 + T_2 + T_3 = 0$ be a primitive sum in $\G = \Z[i]$ with $T_3 \in \G^\times$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textbf{\textup{(General $4$-full bound)}} If $T_1, T_2, T_3$ are $4$-full, then $\max(|T_1|, |T_2|) < 2^{52.66} < 2^{53}$, so $N(T_1) < 2^{106}$ and $N(T_2) < 2^{106}$ (moreover, when $v_{\pi_2}(T_1 T_2) \ne 5$, $\max(|T_1|, |T_2|) < 2^{47.44} < 2^{47.5}$ and $N(T_j) < 2^{95}$).
+  \item \textbf{\textup{($4$-full away from $\pi_2$)}} If $T_1, T_2, T_3$ are $4$-full away from $\pi_2$, then $\max(|T_1|, |T_2|) < 2^{63.10} < 2^{63.5}$, so $N(T_1) < 2^{127}$ and $N(T_2) < 2^{127}$ (sharpened to $N(T_j) < 2^{118}$ when $v_{\pi_2}(T_1 T_2) = 3$).
+  \item \textbf{\textup{(General $3$-full bound)}} If $T_1, T_2, T_3$ are $3$-full, then $\max(|T_1|, |T_2|) < 2^{102.9} < 2^{103}$, so $N(T_1) < 2^{206}$ and $N(T_2) < 2^{206}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Over $K = \Q(i)$, the absolute discriminant is $|d_K| = 4$ ($\frac{1}{2}\log|d_K| = \log 2$ vs.\ $\frac{1}{2}\log 3$ for $\Q(\zeta_3)$; note that in the degree-$12$ cover $X \to \PP^1$ of \cite[(3.1)]{OAI-Beal}, the base discriminant term $\frac{1}{4}\log|d_K|$ enters via the field $K(\zeta_3) = \Q(\zeta_{12})$ or directly over $K$ after adjoining $\zeta_3$, contributing at most $\frac{1}{4}\log 3$ to the genus/discriminant constant alongside $f_X = -\frac{31891}{100000}$). Assume without loss of generality that $M := \max(|T_1|, |T_2|) \ge 2^{16}$ (otherwise all bounds hold trivially). Between $T_1$ and $T_2$, at least one term $A \in \{T_1, T_2\}$ is a $\pi_2$-unit ($\pi_2 \nmid A$) by primitivity, and $|A| \ge M - 1 \ge (1 - 2^{-16})M$. Measuring $H = \log M$ via $A = B + C$ with $B = -T_3 \in \G^\times$ ($|B| = 1$), the normalized Archimedean triple satisfies $b \le (2^{16} - 1)^{-1} \approx 2^{-16}$, and the shift $\log(M/|A|) \le -\log(1 - 2^{-16})$ adds less than $2 \times 10^{-6}$ after multiplication by $G_4 = \frac{10729}{100000}$. As verified by exact rational arithmetic in \texttt{QRat.gaussian\_atg\_rational\_audit\_verified} (\texttt{UnitsAndATGBound.lean}), using $y_0 = \frac{10021}{10000}$, $Z_0 = \frac{20025}{10000}$, and $12$-term rational artanh enclosures $0.69314718 < \log 2 < 0.69314719$, $1.09861228 < \log 3 < 1.09861229$, the Archimedean contribution plus shift satisfies
+\[
+  R_X^{\mathrm{eff}} < \frac{1}{2}\Bigl(\log 2 + \frac{1}{1600}\Bigr) + 2 \times 10^{-6} < \frac{34721}{100000}.
+\]
+At primes above $p > 3$, order $\ge 4$ (resp.\ $\ge 3$ at rate $G_3 = \frac{10009}{100000}$) gives non-Archimedean local loss $\lambda_v \le 0$ \cite[Lemma~5.3]{OAI-Beal}. Above $p = 3$, since $3$ is inert and unramified in $\Q(i)$, \cite[Lemma~6.5]{OAI-Beal} gives $\lambda_3 \le \frac{5}{36}$, so the total $3$-adic term is $(\frac{1}{4} + \frac{5}{36})\log 3 = \frac{7}{18}\log 3$. Above the ramified prime $p = 2$ ($2 = -i\pi_2^2$, ramification index $e_2 = 2$, where $B \in \G^\times$ and $A$ are $\pi_2$-units while $C$ carries valuation $v_{\pi_2}(C) = e \ge 0$), applying the ramified derivative and zero-weight kernel bounds of \cite[Section~5]{OAI-Beal} yields:
+\begin{itemize}
+  \item At target rate $G_4 = \frac{10729}{100000}$ ($\Delta_4 = G_4 - \frac{1}{12} = \frac{7187}{300000}$): $\lambda_2 \le \frac{29}{48}$ for all $e \ge 4$ (attained at $e = 5$, dropping to $\lambda_2 \le \frac{23}{48}$ for $e \ge 4, e \ne 5$), $\lambda_2 \le \frac{3}{4}$ for $e = 3$, and $\lambda_2 \le \frac{41}{48}$ for $e \in \{0, 1, 2\}$. Dividing $\frac{34721}{100000} + \frac{7}{18}\log 3 - \frac{31891}{100000} + \lambda_2\log 2$ by $\Delta_4$ yields $H < 52.66\log 2$ ($e \ge 4$), $H < 47.44\log 2$ ($e \ge 4, e \ne 5$), $H < 58.75\log 2$ ($e = 3$), and $H < 63.10\log 2$ ($e \ge 0$).
+  \item At target rate $G_3 = \frac{10009}{100000}$ ($\Delta_3 = G_3 - \frac{1}{12} = \frac{5027}{300000}$): the worst $\pi_2$-valuation $e = 1$ has $\lambda_2 \le \frac{3}{2}G_3 + \frac{11}{12}$, yielding $H < 102.9\log 2 < 103\log 2$ and $N(T_j) < 2^{206}$.\qedhere
+\end{itemize}
+\end{proof}
+
+\begin{remark}[Pure-proposition isolation {\texttt{CoverXGaussianSpec}}]\label{rem:coverx-spec}
+In \texttt{Challenge.lean} and \texttt{UnitsAndATGBound.lean}, the three integer norm bounds $N(T_j) < 2^{106}$ ($4$-full), $N(T_j) < 2^{127}$ ($4$-full away from $\pi_2$), and $N(T_j) < 2^{206}$ ($3$-full) form the three fields of the pure proposition-valued structure \texttt{CoverXGaussianSpec}, while all rational logarithmic and cubic inequalities in Proposition~\ref{prop:atg-bound} are checked inside the Lean~4 kernel with \emph{zero axioms} (\texttt{QRat.gaussian\_atg\_rational\_audit\_verified}).
+\end{remark}
+
+\section{Unconditional Classification of Six Infinite Exponent Families}
+
+Every integer $m \ge 2$ is either even ($2 \mid m$), divisible by $3$ ($3 \mid m$), or divisible by an odd prime $p \ge 5$. In this section we prove six infinite-family theorems in $\Z[i]$ completely unconditionally.
+
+\begin{proposition}[All even--even pairs $(2k, 2\ell)$ across all signs; unconditional]\label{prop:even-even}
+For all integers $k, \ell \ge 1$ and all sign pairs $\epsilon, \delta \in \{+1, -1\}$, the equation $\epsilon \alpha^{2k} + \delta \beta^{2\ell} = 1$ has no solution in $(\G \setminus \{0\})^2$.
+\end{proposition}
+
+\begin{proof}
+Suppose $\epsilon \alpha^{2k} + \delta \beta^{2\ell} = 1$ with $\alpha, \beta \in \G \setminus \{0\}$. By Lemma~\ref{lem:units}, $N(\alpha) \ge 2$ and $N(\beta) \ge 2$. Since $+1 = 1^2$ and $-1 = i^2$ in $\G$, define
+\[
+  X := \begin{cases} \alpha^k & \text{if } \epsilon = +1,\\ i\alpha^k & \text{if } \epsilon = -1, \end{cases}
+  \qquad
+  Y := \begin{cases} i\beta^\ell & \text{if } \delta = +1,\\ \beta^\ell & \text{if } \delta = -1. \end{cases}
+\]
+Then $X^2 = \epsilon\alpha^{2k}$ and $-Y^2 = \delta\beta^{2\ell}$, so $(X - Y)(X + Y) = X^2 - Y^2 = 1$. Hence $u := X - Y \in \G^\times$ and $X + Y = u^{-1}$, giving $2Y = u^{-1} - u$. Testing $u \in \{1, -1, i, -i\}$ yields $u^{-1} - u \in \{0, -2i, 2i\}$, so $Y \in \{0, -i, i\}$ and $N(\beta)^\ell = N(Y) \in \{0, 1\}$, contradicting $N(\beta) \ge 2$.
+\end{proof}
+
+\begin{proposition}[All equal odd exponents $(2r+1, 2r+1) \ge 3$; unconditional]\label{prop:equal-odd}
+For every integer $r \ge 1$ and all $\epsilon, \delta \in \{+1, -1\}$, the equation $\epsilon \alpha^{2r+1} + \delta \beta^{2r+1} = 1$ has no solution in $(\G \setminus \{0\})^2$.
+\end{proposition}
+
+\begin{proof}
+Set $k := 2r + 1 \ge 3$. Since $(\pm 1)^k = \pm 1$, absorbing the signs gives $Z_2 := \epsilon\alpha$ and $Z_1 := -\delta\beta$ satisfying $Z_2^k - Z_1^k = 1$, with $N_1 := N(Z_1) \ge 2$ and $N_2 := N(Z_2) \ge 2$ by Lemma~\ref{lem:units}. Write $Z_1^k = U + Vi$ ($U, V \in \Z$); then $Z_2^k = (U + 1) + Vi$, so
+\[
+  N_2^k - N_1^k = N(Z_2^k) - N(Z_1^k) = (U + 1)^2 + V^2 - (U^2 + V^2) = 2U + 1 \ne 0
+\]
+because $2U + 1$ is an odd rational integer. Thus $N_1 \ne N_2$. Moreover, direct expansion of $N_2^k = N_1^k + 2U + 1$ and $N_1^k = U^2 + V^2 \ge U^2$ gives the integer reverse-triangle identity
+\begin{equation}\label{eq:rev-tri}
+  (N_2^k - N_1^k)^2 = (2U + 1)^2 = 4U^2 + 4U + 1 \le 4N_1^k + 2(N_2^k - N_1^k - 1) + 1 = 2(N_1^k + N_2^k) - 1.
+\end{equation}
+Let $M = \max(N_1, N_2)$ and $m = \min(N_1, N_2)$, so $m \ge 2$ and $M \ge m + 1 \ge 3$. For $k \ge 3$, factoring $M^k - m^k = (M - m)\sum_{j=0}^{k-1} M^{k-1-j} m^j \ge M^{k-1} + M^{k-2}m = M^{k-2}(M + m) \ge M^{k-2}(M + 2)$ gives
+\[
+  (M^k - m^k)^2 \ge M^{2k-4}(M + 2)^2 = M^{k-3}\frac{(M + 2)^2}{M} M^k \ge \frac{25}{3}M^k > 4M^k > 2(m^k + M^k) - 1,
+\]
+contradicting~\eqref{eq:rev-tri}.
+\end{proof}
+
+\begin{proposition}[{Elliptic family $\{2, 3\}$ over $\Z[i]$; unconditional}]\label{prop:elliptic}
+For all $\epsilon, \delta \in \{+1, -1\}$ and $\alpha, \beta \in \G \setminus \{0\}$, $\epsilon \alpha^2 + \delta \beta^3 = 1$ holds if and only if $\beta = -2\delta$ and either $(\epsilon = +1,\ \alpha \in \{\pm 3\})$ or $(\epsilon = -1,\ \alpha \in \{\pm 3i\})$.
+\end{proposition}
+
+\begin{proof}
+Because $i^2 = -1$, setting $\tilde{\alpha} = \alpha$ when $\epsilon = +1$ and $\tilde{\alpha} = i\alpha$ when $\epsilon = -1$, together with $X = -\delta\beta \in \G \setminus \{0\}$ and $Y = \tilde{\alpha} \in \G \setminus \{0\}$, transforms $\epsilon\alpha^2 + \delta\beta^3 = 1$ into $\tilde{\alpha}^2 = 1 - \delta\beta^3 = (-\delta\beta)^3 + 1$, i.e., the single integral Weierstrass equation
+\[
+  E_+ : Y^2 = X^3 + 1 \qquad (X = -\delta\beta \in \G \setminus \{0\},\ Y = \tilde{\alpha} \in \G \setminus \{0\}).
+\]
+Let $P = (X, Y) \in E_+(\Q(i))$ with $X, Y \in \G \setminus \{0\}$, and write $\bar{P} = (\bar{X}, \bar{Y})$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{If $\bar{X} = X$ ($X \in \Z \setminus \{0\}$):} Then $Y^2 = X^3 + 1 \in \Z$. Since $Y = a + bi \in \G \setminus \{0\}$, $Y^2 = (a^2 - b^2) + 2abi \in \Z$ forces $ab = 0$, so either $Y = a \in \Z \setminus \{0\}$ gives $(X, a) \in E_+(\Q)$, or $Y = bi$ ($b \in \Z \setminus \{0\}$) gives $-b^2 = X^3 + 1$, i.e., $(-X, b) \in E_-(\Q)$ where $E_- : v^2 = u^3 - 1$. By classical homogeneous Euler $2$-isogeny descent over $\Q$ (formalized fraction-free on $V^2 = U^3 \pm Z^6$ in \texttt{EllipticIsogeny.lean}), the affine rational points are $E_+(\Q)_{\mathrm{aff}} = \{(-1, 0), (0, \pm 1), (2, \pm 3)\}$ and $E_-(\Q)_{\mathrm{aff}} = \{(1, 0)\}$. Filtering for $X \ne 0$ and $Y \ne 0$ leaves exclusively $(X, Y) = (2, \pm 3)$, i.e., $-\delta\beta = 2 \iff \beta = -2\delta$ and $\tilde{\alpha} = \pm 3$.
+  \item \emph{If $\bar{X} \ne X$ ($\ImPart(X) \ne 0$):} The chord through $P = (X, Y)$ and $\bar{P} = (\bar{X}, \bar{Y})$ has slope $\lambda = (Y - \bar{Y})/(X - \bar{X}) = \ImPart(Y)/\ImPart(X) \in \Q$, so $R := -(P + \bar{P}) = (x_R, y_R) \in E_+(\Q)_{\mathrm{aff}}$ satisfies $x_R = \lambda^2 - (X + \bar{X})$. Meanwhile, $Q := P - \bar{P}$ satisfies $\bar{Q} = -Q$, so $Q = (-u, iv)$ with $(u, v) \in E_-(\Q)_{\mathrm{aff}} = \{(1, 0)\}$, forcing $P - \bar{P} = (-1, 0) = T_+ \in E_+(\Q)[2]$ (as $P \ne \bar{P}$ rules out $\mathcal{O}$). Hence $\bar{P} = P + T_+$. Applying the chord addition formula with $T_+ = (-1, 0)$ gives
+  \[
+    \bar{X} = \Bigl(\frac{Y}{X + 1}\Bigr)^2 - X + 1 = \frac{X^3 + 1 - (X - 1)(X + 1)^2}{(X + 1)^2} = \frac{2 - X}{X + 1},
+  \]
+  which rearranges to $(X + 1)(\bar{X} + 1) = 3$, i.e., $N(X + 1) = 3$. Because no Gaussian integer has norm $3$ ($a^2 + b^2 \not\equiv 3 \pmod{4}$), this case is impossible.
+\end{enumerate}
+Translating $\tilde{\alpha} = \pm 3$ back via $\epsilon \in \{+1, -1\}$ yields $\alpha \in \{\pm 3\}$ for $\epsilon = +1$ and $\alpha \in \{\pm 3i\}$ for $\epsilon = -1$.
+\end{proof}
+
+\begin{proposition}[Equal odd prime difference $2$ and mixed $\{3, p\}$ for $3 \nmid \beta$; unconditional]\label{prop:prime-branches}
+Let $p \ge 5$ be an odd prime.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item For $\gamma_1, \gamma_2 \in \G \setminus \{0\}$, $\gamma_2^p - \gamma_1^p = 2$ if and only if $\gamma_1 = -1$ and $\gamma_2 = 1$.
+  \item For $\epsilon, \delta \in \{\pm 1\}$ and $\alpha, \beta \in \G \setminus \{0\}$ with $3 \nmid \beta$, $\epsilon \alpha^3 + \delta \beta^p \ne 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Suppose $\gamma_2^p - \gamma_1^p = 2$ with $N_j = N(\gamma_j) \ge 1$. Reducing modulo $\pi_2^2 = 2i$ gives $\gamma_2^p \equiv \gamma_1^p \pmod{\pi_2}$, so $N_1 \equiv N_2 \pmod{2}$. If $N_1 \ne N_2$, then $|N_2 - N_1| \ge 2$; setting $m = \min(N_1, N_2) \ge 1$ and $M \ge m + 2 \ge 3$, the norm identity $(N_2^p - N_1^p)^2 \le 8(N_1^p + N_2^p) - 16$ is violated because $(M^p - m^p)^2 \ge ((m+2)^5 - m^5)^2 > 8(m^5 + (m+2)^5)$ for all $m \ge 1$ and $p \ge 5$. Hence $N_1 = N_2 = N$. Writing $\gamma_1^p = U + Vi$ and $\gamma_2^p = (U + 2) + Vi$, equal norms $(U + 2)^2 + V^2 = U^2 + V^2$ force $U = -1$, so $\gamma_2^p = 1 + Vi = -\overline{\gamma_1^p} = (-\overline{\gamma_1})^p$. Since $p$ is odd and $\gcd(p, 4) = 1$, $z \mapsto z^p$ is injective on $\G$, giving $\gamma_1 = -\overline{\gamma_2}$ and $\gamma_2^p + \overline{\gamma_2}^p = 2$, i.e., $\RePart(\gamma_2^p) = 1$. Writing $\gamma_2 = a + bi$, $\RePart(\gamma_2) = a \mid \RePart(\gamma_2^p) = 1$ forces $a \in \{1, -1\}$. Expanding $(a + bi)^p + (a - bi)^p = 2$: for $a = -1$, $-2 + 2\sum_{k=1}^{(p-1)/2}\binom{p}{2k}(-1)^{k+1} b^{2k} = 2$ fails modulo $4$ when $2 \mid b$ and grows strictly beyond $2$ in $2$-adic/archimedean valuation for $b \ne 0$; for $a = +1$, $\sum_{k=1}^{(p-1)/2}\binom{p}{2k}(-b^2)^{k-1} = 0$ fails for $b \ne 0$ (modulo $p$ or via $2$-adic binomial valuation $v_2(\binom{p}{2k} b^{2(k-1)}) > v_2(\binom{p}{2})$ when $2 \mid b$, and modulo $4$ / alternating growth as proved in \texttt{PrimeBranches.lean}), forcing $b = 0$, $\gamma_2 = 1$, and $\gamma_1 = -1$.
+
+(2) Suppose $\epsilon\alpha^3 + \delta\beta^p = 1$ with $3 \nmid \beta$; by Lemma~\ref{lem:units}, $N(\alpha), N(\beta) \ge 2$. Put $\xi = \epsilon\alpha$ and $\eta = -\delta\beta$ ($3 \nmid \eta$), so
+\[
+  (\xi - 1)(\xi^2 + \xi + 1) = \xi^3 - 1 = \eta^p.
+\]
+Since $(\xi^2 + \xi + 1) - (\xi + 2)(\xi - 1) = 3$ and $3$ is prime in $\G$ with $3 \nmid \eta$, $\gcd_\G(\xi - 1, \xi^2 + \xi + 1) = 1$. Because every unit in $\G^\times$ is a $p$-th power ($p$ odd), unique factorization gives $z := \xi - 1 = \gamma_1^p$ and $\xi^2 + \xi + 1 = z^2 + 3z + 3 = \gamma_2^p$ with $\gcd(\gamma_1, \gamma_2) = 1$. Let $r_1 = N(\gamma_1) \ge 1$, $r_2 = N(\gamma_2) \ge 1$, $M = N(z) = r_1^p$, and $a = \RePart(z)$ ($a^2 \le M$). Taking norms of $z^2 + 3z + 3 = \gamma_2^p$ yields the exact identity
+\[
+  r_2^p = M^2 + (6a + 3)M + 12a^2 + 18a + 9.
+\]
+If $r_1 = 1$, testing the four units $z \in \{1, -1, i, -i\}$ gives either $z = -1$ ($\xi = 0$, excluded) or $r_2^p \in \{49, 13\}$, impossible for $p \ge 5$. Assume $r_1 \ge 2$ (so $M \ge 2^5 = 32$) and set $R := r_1^2 \ge 4$ ($R^p = M^2$). First, $r_2 \ne R$: if $r_2^p = M^2$, then $(6a + 3)M + 12a^2 + 18a + 9 = 0$, which is strictly positive for $a \ge 0$, equals $-3M + 3 \le -93 < 0$ for $a = -1$, and for $a \le -2$ satisfies
+\[
+  (6a + 3)M + 12a^2 + 18a + 9 \le (6a + 3)a^2 + 12a^2 + 18a + 9 = 3(a + 2)(2a^2 + a + 4) - 15 \le -15 < 0.
+\]
+Second, since $|a| \le \sqrt{M}$, for all $r_1 \ge 2$ and odd primes $p = 2m + 1 \ge 5$ we have $(R - 1)^p < M^2 + (6a + 3)M + 12a^2 + 18a + 9 < (R + 1)^p$ (verified directly for $p = 5, r_1 \in \{2, 3\}$ and via $R^p - (R - 1)^p \ge 5R^{p-1} > 16M$ otherwise in \texttt{PrimeBranches.lean}), squeezing $R - 1 < r_2 < R + 1$ and contradicting $r_2 \ne R$.
+\end{proof}
+
+\section{Exact Finite Exhaustion of the Four ATG-Bounded Regimes}
+
+\begin{proposition}[Complete resolution of the four terminal ATG regimes]\label{prop:finite}
+Assume \emph{\texttt{CoverXGaussianSpec}} (and the four finite lattice-box certificates grouped in \emph{\texttt{FiniteGaussianSearchSpec}}, proved computationally in \texttt{VerifiedCertificates.lean}). Let $p \ge 5$ be an odd prime and $\epsilon, \delta \in \{+1, -1\}$.
+\begin{enumerate}[label=\textup{(\Roman*)}]
+  \item \textbf{Degree-$2$ prime branch $\{2, p\}$:} $\epsilon \alpha^2 + \delta \beta^p = 1$ in $\G \setminus \{0\}$ holds if and only if $p = 5$ and $(\epsilon, \delta, \alpha, \beta)$ is one of the $16$ ramified solutions of Theorem~\ref{thm:main2}(2).
+  \item \textbf{Divisible cubic--prime branch $\{3, p\}$ with $3 \mid \beta$:} $\epsilon \alpha^3 + \delta \beta^p \ne 1$ in $\G \setminus \{0\}$.
+  \item \textbf{Distinct odd primes $\{p, q\}$ ($5 \le p < q$):} $\epsilon \alpha^q + \delta \beta^p \ne 1$ in $\G \setminus \{0\}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Part~I ($\epsilon\alpha^2 + \delta\beta^p = 1$, $p \ge 5$).} Setting $\tilde{\alpha} = \alpha$ ($\epsilon = +1$) or $i\alpha$ ($\epsilon = -1$) and $\eta = -\delta\beta$ ($N(\eta) \ge 2$) gives $(\tilde{\alpha} - 1)(\tilde{\alpha} + 1) = \eta^p$. Since $(\tilde{\alpha} + 1) - (\tilde{\alpha} - 1) = 2 = -i\pi_2^2$, $\gcd_\G(\tilde{\alpha} - 1, \tilde{\alpha} + 1) \mid \pi_2^2$. If $\pi_2 \nmid \eta$, absorbing units gives $\gamma_2^p - \gamma_1^p = 2$, forcing $\gamma_2 = 1, \gamma_1 = -1$ by Proposition~\ref{prop:prime-branches}(1) and hence $\tilde{\alpha} = 0$, impossible. Thus $k := v_{\pi_2}(\eta) \ge 1$. Because $\tilde{\alpha} \equiv 1 \pmod{\pi_2}$ and $v_{\pi_2}((\tilde{\alpha}-1) + (\tilde{\alpha}+1)) = 2$, one factor among $\tilde{\alpha} \mp 1$ has $\pi_2$-adic valuation $2$ and the other has valuation $e + 2$ where $e := kp - 4 \ge 1$ ($kp \ge 5$). Extracting units (all $p$-th powers) and dividing by $2 = -i\pi_2^2$ yields the primitive equation
+\[
+  \tilde{\gamma}_1^p - u\,\pi_2^e\,\gamma_2^p = 1 \qquad \bigl(\pi_2 \nmid \tilde{\gamma}_1 \gamma_2,\ \gcd(\tilde{\gamma}_1, \gamma_2) = 1,\ u \in \G^\times\bigr),
+\]
+which after absorbing $u = u_0^p$ into $\gamma_2$ becomes $\tilde{\gamma}_1^p - \pi_2^e \gamma_2^p = 1$.
+\begin{itemize}
+  \item \emph{Subcase~1A ($e = kp - 4 \ge 3$, i.e., $p \ge 7$ or $k \ge 2$):} Here $\tilde{\gamma}_1^p \equiv 1 \pmod{\pi_2^e}$ with $e \ge 3$ forces $\tilde{\gamma}_1 = 1 + \pi_2^e \tau$ for some $\tau \in \G \setminus \{0\}$ (as $\tilde{\gamma}_1 = 1 \Rightarrow \gamma_2 = 0$), and elementary expansion gives the shifted-one norm lower bound $N(1 + \pi_2^e \tau) \ge 2^{e-1}$ (\texttt{norm\_one\_add\_pi2\_pow\_ge}). Applying \texttt{CoverXGaussianSpec}: for $e = 3$ ($(p, k) = (7, 1)$), \texttt{bound\_full4\_away\_pi2} gives $N(\tilde{\gamma}_1)^7 < 2^{127}$; for $e \ge 4$, \texttt{bound\_full4} gives $N(\tilde{\gamma}_1)^p < 2^{106}$. Thus $2^{(e-1)p} < 2^{106}$ ($e \ge 4$), forcing $p \le 103$ and $e \le 21$. The certificate \texttt{checkBox\_2\_p\_ge3} (\texttt{box\_2\_p\_ge3}, $235{,}823$ candidate lattice points $\tau$) confirms zero solutions.
+  \item \emph{Subcase~1B ($e = 1$, i.e., $p = 5, k = 1$):} Setting $Y = -\tilde{\gamma}_1$ (and conjugating if needed so $\ImPart(Y) \ge 0$) gives $Y^5 + 1 = -\pi_2 \gamma_2^5$ with $\pi_2 \nmid Y$ and $\pi_2 \nmid \gamma_2$. Since $\pi_2 \nmid Y$, $N(Y)$ is odd so $\RePart(Y) \not\equiv \ImPart(Y) \pmod{2}$; moreover, $v_{\pi_2}(Y^5 + 1) = 1$ forces $\pi_2^2 \nmid (Y + 1)$, which excludes $\RePart(Y)$ odd and $\ImPart(Y)$ even (for which $Y + 1$ has both parts even, divisible by $2 = -i\pi_2^2$), so $\RePart(Y)$ is even and $\ImPart(Y) \ge 1$ is odd. By \texttt{bound\_full4\_away\_pi2}, $N(Y)^5 < 2^{127}$, so $N(Y) \le \lfloor 2^{127/5} \rfloor = 44{,}275{,}338$. When $N(Y) = 1$ with $\RePart(Y)$ even, $Y = \pm i$ gives $(\pm i)^5 + 1 = 1 \pm i = -\pi_2(\mp i)^5$ ($\gamma_2 = \mp i$), which traces back via $\tilde{\alpha} \mp 1$ to $\tilde{\alpha} \in \{\pm(1 \pm 2i)\}$ and recovers all $16$ signed $(2, 5)$ solutions (and symmetrically $16$ signed $(5, 2)$ solutions). For $2 \le N(Y) \le 44{,}275{,}338$ with $\ImPart(Y) \ge 1$ odd and $\RePart(Y)$ even, pre-filtering modulo the inert primes $q \in \{11, 19, 31\}$ ($q \equiv 3 \pmod{4}, 5 \mid (q^2 - 1)$ so fifth powers occupy only $\frac{q^2 - 1}{5} + 1$ classes in $\F_{q^2}$) leaves $376{,}838$ survivors; \texttt{checkBox\_2\_5\_k1} (\texttt{box\_2\_5\_k1}) certifies zero solutions.
+\end{itemize}
+
+\emph{Part~II ($\{3, p\}$ with $3 \mid \beta$, $p \ge 5$).} Let $\xi = \epsilon\alpha$ and $\eta = -\delta\beta$ with $k := v_3(\eta) \ge 1$, so $(\xi - 1)(\xi^2 + \xi + 1) = 3^{kp} \eta_0^p$ ($3 \nmid \eta_0$). Since $\xi^3 \equiv 1 \pmod{3}$ in $\G/3\G \cong \F_9$ and $3 \mid (\xi^3 - 1) \implies (\xi - 1)^3 \equiv \xi^3 - 1 \equiv 0 \pmod{3}$, $3 \mid (\xi - 1)$. Writing $\xi = 1 + 3w$, $\xi^2 + \xi + 1 = 3(3w^2 + 3w + 1)$ has $3$-adic valuation exactly $1$. Hence $v_3(\xi - 1) = e := kp - 1 \ge 4$, and coprime factorization gives $\xi - 1 = 3^e \gamma_1^p$ ($3 \nmid \gamma_1$) and $(\xi^2 + \xi + 1)/3 = \gamma_2^p$. Setting $q := 3^{e-1}\gamma_1^p$ yields
+\[
+  3q^2 + 3q + 1 = \gamma_2^p.
+\]
+Applying \texttt{bound\_full3} to the $3$-full primitive sum $\xi^3 - \eta^p - 1 = 0$ gives $N(\xi)^3 < 2^{206}$, whence $N(\xi - 1) = 9^e N(\gamma_1)^p \le 21{,}645{,}278{,}821^2$ and $9^e \le 21{,}645{,}278{,}821^2 \implies e \le 21$. The certificate \texttt{checkBox\_3\_p\_dvd3} (\texttt{box\_3\_p\_dvd3}, $7{,}880$ candidate pairs) confirms zero solutions.
+
+\emph{Part~III (Distinct odd primes $5 \le p < q$).} By Lemma~\ref{lem:units}, $N(\alpha), N(\beta) \ge 2$. Applying \texttt{bound\_full4} gives $2^q \le N(\alpha)^q < 2^{106}$, so $q \le 103$. Replacing $(\epsilon, \alpha)$ by $(-\epsilon, -\alpha)$ if $\RePart(\alpha) < 0$ (using $(-\alpha)^q = -\alpha^q$ for $q$ odd) ensures $\RePart(\alpha) \ge 0$, and then applying complex conjugation $\overline{\epsilon\alpha^q + \delta\beta^p} = \epsilon\bar{\alpha}^q + \delta\bar{\beta}^p = 1$ if $\ImPart(\alpha) < 0$ ensures $\ImPart(\alpha) \ge 0$ without altering $\RePart(\alpha) \ge 0$. Enumerating all $29{,}665$ first-quadrant pairs $(q, \alpha)$ with $7 \le q \le 103$ and $2 \le N(\alpha) \le \lfloor 2^{106/q} \rfloor$ across all primes $5 \le p < q$ and signs $\epsilon \in \{\pm 1\}$, \texttt{checkBox\_q\_p\_lt} (\texttt{box\_q\_p\_lt}) certifies via $N(1 - \epsilon\alpha^q)$ root-bracketing that zero $p$-th powers occur.
+\end{proof}
+
+\section{Assembly of Main Theorems}
+
+\begin{proof}[Proof of Theorems~\ref{thm:main1} and~\ref{thm:main2} and Corollary~\ref{cor:classical}]
+Let $\epsilon \alpha^m + \delta \beta^n = 1$ in $\G \setminus \{0\}$ with $m, n \ge 2$. By Lemma~\ref{lem:units}, $N(\alpha) \ge 2$ and $N(\beta) \ge 2$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Both $m, n \ge 3$ (Theorem~\ref{thm:main1}):} If $2 \mid m$ and $2 \mid n$, Proposition~\ref{prop:even-even} yields a contradiction. Suppose without loss of generality that $n$ is odd ($n \ge 3$), so either $3 \mid n$ or an odd prime $p \ge 5$ divides $n$.
+  \begin{itemize}
+    \item If $2 \mid m$ ($m = 2k \ge 4$): when $3 \mid n$, $(\alpha^k, \beta^{n/3})$ satisfies $\epsilon(\alpha^k)^2 + \delta(\beta^{n/3})^3 = 1$, so Proposition~\ref{prop:elliptic} forces $N(\alpha^k) = N(\pm 3) = 9$, i.e., $N(\alpha)^k = 9$; since $k \ge 2$ and $N(\alpha) \ge 2$, $N(\alpha) = 3$, impossible in $\Z[i]$ ($a^2 + b^2 \ne 3$). When an odd prime $p \ge 5$ divides $n$, Proposition~\ref{prop:finite}(I) forces $p = 5$ and $N(\alpha^k) = N(\pm 1 \pm 2i) = 5$, impossible for $k \ge 2$.
+    \item If $m$ is also odd ($m \ge 3$): when $3 \mid m$ and $3 \mid n$, $(\alpha^{m/3}, \beta^{n/3})$ contradicts Proposition~\ref{prop:equal-odd} at $2r + 1 = 3$. When $3 \mid m$ and an odd prime $p \ge 5$ divides $n$ (or symmetrically), $(\alpha^{m/3}, \beta^{n/p})$ contradicts Proposition~\ref{prop:prime-branches}(2) ($3 \nmid \beta^{n/p}$) and Proposition~\ref{prop:finite}(II) ($3 \mid \beta^{n/p}$). Finally, when odd primes $p, q \ge 5$ divide $m, n$, $p = q$ contradicts Proposition~\ref{prop:equal-odd} and $p \ne q$ contradicts Proposition~\ref{prop:finite}(III).
+  \end{itemize}
+  Hence no nonzero solution exists for any $m, n \ge 3$.
+
+  \item \emph{General $m, n \ge 2$ (Theorem~\ref{thm:main2} and Corollary~\ref{cor:classical}):} By Theorem~\ref{thm:main1} and Proposition~\ref{prop:even-even}, one exponent equals $2$ and the other is odd $\ge 3$. By symmetry assume $m = 2$ and $n \ge 3$ is odd. If $3 \mid n$, Proposition~\ref{prop:elliptic} gives $N(\beta^{n/3}) = N(-2\delta) = 4 \implies N(\beta)^{n/3} = 4$; since $n/3$ is odd and $N(\beta) \ge 2$, $n/3 = 1 \implies n = 3$, recovering the $8$ solutions at $(2, 3)$ (and $8$ at $(3, 2)$). Otherwise an odd prime $p \ge 5$ divides $n$; Proposition~\ref{prop:finite}(I) forces $p = 5$ and $N(\beta^{n/5}) = N(\pm 1 \pm i) = 2 \implies n/5 = 1 \implies n = 5$, recovering the $16$ solutions at $(2, 5)$ (and $16$ at $(5, 2)$), for $48$ signed solutions in total. Specializing to $(\epsilon, \delta) = (+1, -1)$ gives the $12$ classical solutions of Corollary~\ref{cor:classical}.
+\end{enumerate}
+\end{proof}
+
+\section{Lean~4 Formalization and Multi-Kernel Axiom Audit}
+
+The entire proof is formalized from scratch under the \texttt{Lean~4} (\texttt{v4.37.1}) \texttt{module} system in $8{,}241$ lines across $13$ \texttt{.lean} files, importing \emph{only} core \texttt{Init} (zero Mathlib or external packages, zero \texttt{sorry} outside the standalone challenge interface, and zero custom \texttt{axiom} declarations); see Table~\ref{tab:lean}.
+
+\begin{table}[ht]
+\centering
+\caption{Architecture of the dependency-free \texttt{Lean~4} (\texttt{v4.37.1}) formalization ($8{,}241$ lines across $13$ files).}\label{tab:lean}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.35cm}r>{\raggedright\arraybackslash}p{4.85cm}>{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+Module & Lines & Principal Declarations & Hypothesis Footprint \\
+\midrule
+\texttt{Basic.lean} & 1,115 & \texttt{GInt}, \texttt{norm\_ne\_three}, Euclidean GCD, \texttt{primeG\_pi2}, \texttt{primeG\_three}, UFD power extraction & Unconditional (pure kernel) \\
+\texttt{UnitsAndATGBound.lean} & 298 & \texttt{lemma1\_no\_unit\_\allowbreak or\_mixed\_solution}, \texttt{gaussian\_atg\_\allowbreak rational\_audit\_\allowbreak verified}, \texttt{CoverXGaussianSpec} & Zero-axiom rational audit + \texttt{CoverXGaussianSpec} \\
+\texttt{UnconditionalFamilies.lean} & 259 & \texttt{no\_even\_even\_\allowbreak signed\_catalan}, \texttt{no\_equal\_odd\_\allowbreak signed\_catalan} & Unconditional (pure kernel) \\
+\texttt{EllipticIsogeny.lean} & 1,812 & \texttt{homogeneous\_\allowbreak euler\_E\_sigma}, \texttt{prop\_signed\_2\_3\_\allowbreak gaussian} & Unconditional (pure kernel) \\
+\texttt{PrimeBranches.lean} & 1,170 & \texttt{prop\_same\_odd\_\allowbreak prime\_diff\_two}, \texttt{no\_mixed\_3\_p\_\allowbreak not\_dvd3} & Unconditional (pure kernel) \\
+\texttt{FiniteExhaustion.lean} & 2,330 & \texttt{notNatPowCert\_sound}, $O(q^2)$ $\F_{q^2}$ bitsets, 4 finite boxes, \texttt{prop\_signed\_2\_p\_spec} & Pure kernel from \texttt{hATG}, \texttt{hBox} \\
+\texttt{MainTheorems.lean}, \texttt{GaussianCatalan.lean} & 393 & \texttt{theorem1\_high\_\allowbreak exponents\_from\_spec}, \texttt{theorem2\_\dots}, \texttt{corollary1\_\dots} & Pure kernel (no \texttt{native\_decide}; takes \texttt{hATG}, \texttt{hBox}) \\
+\texttt{VerifiedCertificates.lean} & 57 & \texttt{finiteGaussianSearch\allowbreak Cert\_verified}, \texttt{theorem1\_from\_ATG}, \texttt{theorem2\_from\_ATG} & Discharges \texttt{hBox} via \texttt{native\_decide}; takes only \texttt{hATG} \\
+\texttt{Challenge.lean}, \texttt{Solution.lean} & 735 & Standalone statement contract ($258$ lines, $9$ theorems) \& pure-kernel proofs ($477$ lines) & Pure kernel (triple-kernel verified) \\
+\texttt{Main.lean}, \texttt{AuditAxioms.lean} & 72 & Native certificate executable \& \texttt{\#print axioms} audit & Verification entry points \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two formalization innovations keep the pure-kernel export fast across external typecheckers:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{$O(q^2)$ intermediate bitset factorization for two-dimensional $\F_{q^2}$ sieves:} Directly certifying a two-variable residue filter $(a, b, x, y) \in (\Z/q\Z)^4$ inside the pure kernel (\texttt{by decide}) at $q = 31$ would require $31^4 = 923{,}521$ reduction steps. In \texttt{FiniteExhaustion.lean}, we factor the soundness proof through a $16$-word \texttt{UInt64} bitset \texttt{pow5Set} encoding the image $\{z^5 : z \in \F_{q^2}\}$ ($q \in \{11, 19, 31\}$): one $O(q^2)$ lemma certifies completeness of \texttt{pow5Set}, and a second $O(q^2)$ lemma certifies that rejected $(a, b)$ classes miss \texttt{pow5Set}. This reduces pure-kernel work by $480\times$ to $2(11^2 + 19^2 + 31^2) = 2{,}886$ steps.
+  \item \emph{Six-line root-bracket certificates and two-tier kernel separation:} As in \cite{Xie-Eisenstein}, norm power checks use \texttt{notNatPowCert\_sound} ($r^k < N < (r+1)^k$), while separating pure-kernel deductions (\texttt{Challenge.lean}/\texttt{Solution.lean}) from compiled \texttt{native\_decide} box evaluation (\texttt{VerifiedCertificates.lean}) avoids \texttt{Lean.ofReduceBool} in \texttt{Solution.lean}.
+\end{enumerate}
+
+Running \texttt{lake env lean AuditAxioms.lean} together with external proof checkers confirms:
+\begin{itemize}[itemsep=2pt,topsep=4pt]
+  \item \texttt{QRat.gaussian\_atg\_rational\_audit\_verified} depends on \textbf{zero axioms} (\texttt{does not depend on any axioms});
+  \item all $9$ target theorems in \texttt{Challenge.lean} and \texttt{Solution.lean} depend solely on Lean's three standard logical axioms \texttt{[propext, Classical.choice, Quot.sound]} (zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool}), and pass independent verification in \texttt{Lean~v4.37.1}, \texttt{con-ron --verified --compare} ($63{,}412$ declarations accepted, all $9$ challenge theorems justified), and \texttt{nanoda} ($64{,}883$ declarations checked with zero errors);
+  \item \texttt{VerifiedCertificates.lean} discharges \texttt{Finite\allowbreak Gaussian\allowbreak Search\allowbreak Spec} via compiled \texttt{native\_decide} evaluation (cross-checked at runtime by \texttt{lake exe gaussiancatalan} and independently in Python big-integer arithmetic via \texttt{verification/\allowbreak verify\_\allowbreak gaussian\_\allowbreak catalan\_\allowbreak complete.py}).
+\end{itemize}
+
+\subsection*{Provenance and Reproducibility Statement}
+Wenhan Xie conceived and directed this study, established and understood the complete mathematical classification framework, formal hypothesis interfaces, and deductive architecture across all sections and proof modules, and assumes full and sole scholarly responsibility for the entire manuscript. During the preparation of this work, large language model (LLM) assistance was used under direct human direction and supervision for drafting the dependency-free \texttt{Lean~4} formalization modules, the auxiliary Python exact integer audit suite, and manuscript drafting and language polishing. All parts of this contribution---including all mathematical definitions, deductive arguments, explicit hypothesis specifications (\texttt{CoverXGaussianSpec} and \texttt{FiniteGaussianSearchSpec}), and formal theorem statements---have been checked and understood by the human author and mechanically verified across three independent proof kernels (\texttt{Lean~4.37.1}, \texttt{con-ron}, and \texttt{nanoda}). The complete reproducible source code and verification suite are archived at \expandafter\url\expandafter{\RepoURL}.
+
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{2.5pt}
+
+\bibitem{BGT}
+B.~Brindza, K.~Gy\H{o}ry, and R.~Tijdeman,
+\emph{On the Catalan equation over algebraic number fields},
+J. Reine Angew. Math. \textbf{367} (1986), 90--102.
+
+\bibitem{Catalan}
+E.~Catalan,
+\emph{Note extraite d'une lettre adress\'ee \`a l'\'editeur},
+J. Reine Angew. Math. \textbf{27} (1844), 192.
+
+\bibitem{Mihailescu}
+P.~Mih\u{a}ilescu,
+\emph{Primary cyclotomic units and a proof of Catalan's conjecture},
+J. Reine Angew. Math. \textbf{572} (2004), 167--195.
+
+\bibitem{OAI-ATG}
+OpenAI,
+\emph{Arithmetic tensor geometry and the planar two-error bound},
+OpenAI Math Release preprint (\texttt{openai/math}), December 11, 2026.
+
+\bibitem{OAI-Height}
+OpenAI,
+\emph{Absolute spectral height inequalities on the projective line},
+OpenAI Math Release preprint (\texttt{openai/math}), December 14, 2026.
+
+\bibitem{OAI-Beal}
+OpenAI,
+\emph{Beal's conjecture and primes of order three},
+OpenAI Math Release preprint (\texttt{openai/math}), December 14, 2026.
+
+\bibitem{PB}
+P.~P.~Pandey and R.~Balasubramanian,
+\emph{Catalan equation over $\Z[i]$ for even exponent},
+preprint, \texttt{arXiv:1112.2688} (2011).
+
+\bibitem{Xie-Eisenstein}
+W.~Xie,
+\emph{The generalized signed Catalan equation over the Eisenstein integers: Classification via Arithmetic Tensor Geometry and Lean~4 formalization},
+Hexagon preprint \texttt{hexagon:2612.05561} (2026); Palomar Registry \texttt{PALOMAR-2026-12-22-000093}; Zenodo \texttt{DOI:10.5281/zenodo.25498533}.
+
+\end{thebibliography}
+
+\end{document}

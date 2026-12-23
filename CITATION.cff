@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this formalization, audit suite, or mathematical results, please cite it using the metadata below."
+title: "The Generalized Signed Catalan Equation over the Gaussian Integers: Complete Classification via Arithmetic Tensor Geometry and Lean 4 Formalization"
+type: software
+authors:
+  - given-names: "Wenhan"
+    family-names: "Xie"
+    email: "xiewenhan228@gmail.com"
+    affiliation: "Independent Researcher, Langfang, Hebei, China"
+    orcid: "https://orcid.org/0009-0003-1037-3361"
+version: "1.0.0"
+date-released: "2026-12-23"
+license: "MIT"
+repository-code: "https://github.com/xiewenhan228-create/gaussian-catalan-lean4"
+keywords:
+  - "Catalan equation"
+  - "Gaussian integers"
+  - "Diophantine equations"
+  - "Lean 4"
+  - "formal verification"
+  - "Arithmetic Tensor Geometry"

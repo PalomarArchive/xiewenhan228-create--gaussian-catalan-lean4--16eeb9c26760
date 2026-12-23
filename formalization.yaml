@@ -1,0 +1,230 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Generalized Signed Catalan Equation over the Gaussian Integers"
+  description: >-
+    Dependency-free Lean 4 (v4.37.1) formalization studying the generalized
+    signed Catalan equation epsilon * alpha^m + delta * beta^n = 1 (m, n >= 2,
+    epsilon, delta in {+1, -1}) over the ring of Gaussian integers Z[i] \ {0}
+    (i^2 + 1 = 0). We prove unconditionally in pure core Lean 4: (1) complete
+    absence of unit and mixed unit/non-unit solutions for all m, n >= 2
+    (Lemma 2.1); (2) impossibility of epsilon * alpha^(2k) + delta * beta^(2l) = 1
+    for all k, l >= 1 across all four sign combinations (Proposition 3.1);
+    (3) impossibility of epsilon * alpha^(2r+1) + delta * beta^(2r+1) = 1 for
+    all equal odd exponents 2r + 1 >= 3 (Proposition 3.2); (4) complete
+    classification of epsilon * alpha^2 + delta * beta^3 = 1 via rational-slope
+    chord projection and fraction-free Euler 2-isogeny descent (Proposition 3.3);
+    (5) gamma_2^p - gamma_1^p = 2 <=> gamma_1 = -1 /\ gamma_2 = 1 for all primes
+    p >= 5 (Proposition 3.4(1)); and (6) impossibility of
+    epsilon * alpha^3 + delta * beta^p = 1 whenever 3 does not divide beta for
+    primes p >= 5 (Proposition 3.4(2)). Finally, we formalize complete pure-kernel
+    classifications for all high exponents m, n >= 3 (Theorem 1.1: zero solutions,
+    resolving the odd-odd regime left open by Pandey and Balasubramanian 2011),
+    all m, n >= 2 across all sign pairs (Theorem 1.2: 48 signed solutions
+    supported on {2, 3} and {2, 5}), and the classical Catalan equation
+    alpha^m - beta^n = 1 across all m, n >= 2 (Corollary 1.3: 12 solutions),
+    explicitly parameterized by CoverXGaussianSpec and FiniteGaussianSearchSpec
+    (which is separately discharged via native_decide in VerifiedCertificates.lean).
+  authors:
+    - "Wenhan Xie"
+  license: "MIT"
+  responsible_maintainers:
+    - "Wenhan Xie"
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "cs.LO"
+  msc2020:
+    - "11D61"
+    - "11D41"
+    - "11R11"
+    - "68V20"
+
+sources:
+  - title: "The Generalized Signed Catalan Equation over the Gaussian Integers: Complete Classification via Arithmetic Tensor Geometry and Lean 4 Formalization"
+    authors:
+      - "Wenhan Xie"
+    id: "https://github.com/xiewenhan228-create/gaussian-catalan-lean4"
+    type: "paper"
+    location: "paper/main.tex (Theorems 1.1-1.2, Corollary 1.3, Lemma 2.1, Propositions 2.2 and 3.1-4.1)"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+  - title: "Catalan equation over Z[i] for even exponent"
+    authors:
+      - "Prem Prakash Pandey"
+      - "R. Balasubramanian"
+    id: "https://arxiv.org/abs/1112.2688"
+    type: "paper"
+    location: "Theorem 1 (classical Catalan equation x^m - y^n = 1 over Z[i] when one exponent is even)"
+    relationship: "extends"
+    note: >-
+      Classified the 12 classical solutions to x^m - y^n = 1 over Z[i] when at
+      least one of m, n is even, leaving the odd-odd high-exponent regime open.
+    author_endorsement: "not-contacted"
+  - title: "Arithmetic tensor geometry and the planar two-error bound"
+    authors:
+      - "OpenAI"
+    type: "paper"
+    location: "General Arithmetic Tensor Geometry (ATG) framework (December 11, 2026)"
+    relationship: "background"
+    note: >-
+      Introduces the general Arithmetic Tensor Geometry framework underlying the
+      projective-line Cover-X height inequality and degree-12 Cover-X local loss
+      bounds specialized to Q(i) in Proposition 2.2.
+    author_endorsement: "not-contacted"
+  - title: "Absolute spectral height inequalities on the projective line"
+    authors:
+      - "OpenAI"
+    type: "paper"
+    location: "Theorem 3.3 global Cover-X absolute spectral height inequality on P^1 (December 14, 2026)"
+    relationship: "background"
+    note: >-
+      Supplies the global projective-line Cover-X spectral height inequality
+      invoked alongside the local Cover-X loss bounds in Proposition 2.2 and
+      isolated as the explicit hypothesis parameter CoverXGaussianSpec.
+    author_endorsement: "not-contacted"
+  - title: "Beal's conjecture and primes of order three"
+    authors:
+      - "OpenAI"
+    type: "paper"
+    location: "Sections 3-7 degree-12 Cover-X construction and non-Archimedean local loss bounds (December 14, 2026)"
+    relationship: "background"
+    note: >-
+      Supplies the degree-12 Cover-X local loss framework specialized to Q(i) in
+      Proposition 2.2 and isolated as the explicit hypothesis parameter
+      CoverXGaussianSpec in the three global classification theorems.
+    author_endorsement: "not-contacted"
+
+related_formalizations:
+  - title: "Generalized Signed Catalan Equation over the Eisenstein Integers"
+    id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000093&version=1"
+    note: >-
+      Companion zero-dependency Lean 4 (v4.37.1) formalization over Z[zeta_3] by
+      Wenhan Xie (PALOMAR-2026-12-22-000093, hexagon:2612.05561).
+
+status:
+  scope: >-
+    Six infinite-family algebraic classification and impossibility theorems
+    (Lemma 2.1 and Propositions 3.1-3.4) are proved unconditionally in pure core
+    Lean 4 using only standard logical axioms (propext, Classical.choice,
+    Quot.sound), and the rational interval audit of all five Cover-X constants
+    over Q(i) (Proposition 2.2, QRat.gaussian_atg_rational_audit_verified) is
+    proved with zero axioms. Three global classification theorems (Theorem 1.1
+    for all m, n >= 3; Theorem 1.2 for all m, n >= 2 across all signs; and
+    Corollary 1.3 for classical alpha^m - beta^n = 1 across all m, n >= 2) are
+    proved in pure core Lean 4 in Solution.lean as explicit implications from
+    CoverXGaussianSpec (the upstream Cover-X spectral height bound over Q(i))
+    and FiniteGaussianSearchSpec (absence of non-sentinel solutions in the four
+    tightly reduced finite lattice boxes of Proposition 4.1). In the companion
+    module GaussianCatalan/VerifiedCertificates.lean, FiniteGaussianSearchSpec is
+    discharged computationally via compiled native_decide evaluation, which is
+    excluded from Solution.lean so independent pure-kernel checkers verify
+    Solution.lean with zero Lean.ofReduceBool axioms.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Google Gemini"
+      framework: "OpenBot"
+      tool_setup: "Human-directed AI-assisted Lean 4 proof authoring under Lean v4.37.1 module system and independent Python exact integer cross-checks"
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local Windows machine"
+      prompting_notes: "Zero-dependency core Lean 4 formalization, O(q^2) intermediate bitset factorization for F_(q^2) sieves, fraction-free 2-isogeny descent, and explicit hypothesis isolation"
+  spend_usd: "not tracked"
+  notes: >-
+    AI assistance was used under direct human direction and supervision to draft
+    the dependency-free Lean 4 modules, exact Python verification scripts, and
+    manuscript text. The human author and maintainer (Wenhan Xie) conceived the
+    study, understood and checked all mathematical arguments and proof modules,
+    verified all top-level definitions, hypothesis interfaces
+    (CoverXGaussianSpec and FiniteGaussianSearchSpec), and theorem statements,
+    and assumes full scholarly responsibility for the entire contribution.
+
+fidelity:
+  divergences: >-
+    Exact semantic match with the accompanying manuscript (paper/main.tex). In
+    Comparator's pure-kernel Challenge/Solution pair, both the upstream Cover-X
+    spectral height bound over Q(i) (CoverXGaussianSpec) and the four terminal
+    finite lattice-box exclusions of Proposition 4.1 (FiniteGaussianSearchSpec)
+    appear as explicit theorem parameters on Theorem 1.1, Theorem 1.2, and
+    Corollary 1.3 so that Solution.lean uses zero Lean.ofReduceBool axioms; the
+    repository also provides the compiled native_decide discharge of
+    FiniteGaussianSearchSpec in GaussianCatalan/VerifiedCertificates.lean and the
+    zero-axiom rational Taylor interval audit of the Cover-X height constants in
+    GaussianCatalan/UnitsAndATGBound.lean.
+
+review:
+  status: "author-verified"
+  reviewers:
+    - "Wenhan Xie"
+  notes: >-
+    Complete human understanding and verification by Wenhan Xie of all top-level
+    definitions (GInt ring operations, norm, units, Bézout coprimality,
+    primality, CoverXGaussianSpec, FiniteGaussianSearchSpec, solution predicates)
+    and all 9 Challenge theorem statements against paper/main.tex, supplemented
+    by AuditAxioms.lean and independent replay across three proof kernels
+    (Lean 4.37.1, con-ron, and nanoda).
+
+alignment:
+  namespace: "GaussianCatalanChallenge"
+  statements:
+    - source: "Lemma 2.1 (Absence of unit and mixed solutions)"
+      lean: "GaussianCatalanChallenge.chal_lemma1_no_unit_or_mixed_solution"
+      module: "Challenge"
+      status: "proved"
+      note: "Unconditional proof that every nonzero solution satisfies N(alpha), N(beta) >= 2"
+    - source: "Proposition 3.1 (All even-even exponent pairs (2k, 2l))"
+      lean: "GaussianCatalanChallenge.chal_thm_no_even_even_signed_catalan"
+      module: "Challenge"
+      status: "proved"
+      note: "Unconditional impossibility of epsilon * alpha^(2k) + delta * beta^(2l) = 1 across all signs"
+    - source: "Proposition 3.2 (All equal odd exponents (2r+1, 2r+1) >= 3)"
+      lean: "GaussianCatalanChallenge.chal_thm_no_equal_odd_signed_catalan"
+      module: "Challenge"
+      status: "proved"
+      note: "Unconditional impossibility of epsilon * alpha^(2r+1) + delta * beta^(2r+1) = 1 for all r >= 1"
+    - source: "Proposition 3.3 (Elliptic {2, 3} classification in Z[i])"
+      lean: "GaussianCatalanChallenge.chal_prop_signed_2_3_gaussian"
+      module: "Challenge"
+      status: "proved"
+      note: "Unconditional classification of epsilon * alpha^2 + delta * beta^3 = 1 in Z[i] \\ {0}"
+    - source: "Proposition 3.4(1) (gamma_2^p - gamma_1^p = 2 for prime p >= 5)"
+      lean: "GaussianCatalanChallenge.chal_prop_same_odd_prime_diff_two"
+      module: "Challenge"
+      status: "proved"
+      note: "Unconditional equivalence gamma_2^p - gamma_1^p = 2 <=> gamma_1 = -1 /\\ gamma_2 = 1"
+    - source: "Proposition 3.4(2) ({3, p} non-3-divisible branch, prime p >= 5)"
+      lean: "GaussianCatalanChallenge.chal_prop_no_mixed_3_p_not_dvd3"
+      module: "Challenge"
+      status: "proved"
+      note: "Unconditional impossibility of epsilon * alpha^3 + delta * beta^p = 1 when 3 does not divide beta"
+    - source: "Theorem 1.1 (Zero high-exponent solutions for all m, n >= 3)"
+      lean: "GaussianCatalanChallenge.chal_theorem1_no_high_exponent_gaussian_catalan"
+      module: "Challenge"
+      status: "proved"
+      note: "Pure-kernel proof explicitly parameterized by CoverXGaussianSpec and FiniteGaussianSearchSpec"
+    - source: "Theorem 1.2 (Complete signed classification for all m, n >= 2)"
+      lean: "GaussianCatalanChallenge.chal_theorem2_full_signed_gaussian_catalan"
+      module: "Challenge"
+      status: "proved"
+      note: "Pure-kernel proof explicitly parameterized by CoverXGaussianSpec and FiniteGaussianSearchSpec"
+    - source: "Corollary 1.3 (Classical Catalan equation alpha^m - beta^n = 1 for all m, n >= 2)"
+      lean: "GaussianCatalanChallenge.chal_corollary1_classical_gaussian_catalan"
+      module: "Challenge"
+      status: "proved"
+      note: "Pure-kernel proof explicitly parameterized by CoverXGaussianSpec and FiniteGaussianSearchSpec"
+
+acknowledgements: >-
+  Built purely on core Lean 4 (v4.37.1) without external library dependencies.

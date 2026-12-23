@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "GaussianCatalanChallenge.chal_lemma1_no_unit_or_mixed_solution",
+    "GaussianCatalanChallenge.chal_thm_no_even_even_signed_catalan",
+    "GaussianCatalanChallenge.chal_thm_no_equal_odd_signed_catalan",
+    "GaussianCatalanChallenge.chal_prop_signed_2_3_gaussian",
+    "GaussianCatalanChallenge.chal_prop_same_odd_prime_diff_two",
+    "GaussianCatalanChallenge.chal_prop_no_mixed_3_p_not_dvd3",
+    "GaussianCatalanChallenge.chal_theorem1_no_high_exponent_gaussian_catalan",
+    "GaussianCatalanChallenge.chal_theorem2_full_signed_gaussian_catalan",
+    "GaussianCatalanChallenge.chal_corollary1_classical_gaussian_catalan"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

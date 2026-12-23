@@ -1,0 +1,18 @@
+name = "GaussianCatalan"
+version = "1.0.0"
+defaultTargets = ["GaussianCatalan", "Challenge", "Solution", "gaussiancatalan"]
+
+[[lean_lib]]
+name = "GaussianCatalan"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]
+
+[[lean_exe]]
+name = "gaussiancatalan"
+root = "Main"
