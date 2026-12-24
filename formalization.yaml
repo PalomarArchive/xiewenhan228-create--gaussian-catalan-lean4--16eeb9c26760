@@ -18,14 +18,18 @@ project:
     (5) gamma_2^p - gamma_1^p = 2 <=> gamma_1 = -1 /\ gamma_2 = 1 for all primes
     p >= 5 (Proposition 3.4(1)); and (6) impossibility of
     epsilon * alpha^3 + delta * beta^p = 1 whenever 3 does not divide beta for
-    primes p >= 5 (Proposition 3.4(2)). Finally, we formalize complete pure-kernel
-    classifications for all high exponents m, n >= 3 (Theorem 1.1: zero solutions,
-    resolving the odd-odd regime left open by Pandey and Balasubramanian 2011),
-    all m, n >= 2 across all sign pairs (Theorem 1.2: 48 signed solutions
-    supported on {2, 3} and {2, 5}), and the classical Catalan equation
-    alpha^m - beta^n = 1 across all m, n >= 2 (Corollary 1.3: 12 solutions),
-    explicitly parameterized by CoverXGaussianSpec and FiniteGaussianSearchSpec
-    (which is separately discharged via native_decide in VerifiedCertificates.lean).
+    primes p >= 5 (Proposition 3.4(2)). Finally, in Solution.lean we formalize
+    three conditional global exclusion and classification theorems retaining
+    CoverXGaussianSpec and FiniteGaussianSearchSpec as explicit hypotheses:
+    conditional exclusion of all nonzero solutions for m, n >= 3 (Theorem 1.1,
+    covering the odd-odd regime not treated in Pandey and Balasubramanian 2011),
+    conditional signed classification across all m, n >= 2 into 48 signed
+    solutions supported on {2, 3} and {2, 5} (Theorem 1.2), and conditional
+    classification of the classical Catalan equation alpha^m - beta^n = 1 across
+    all m, n >= 2 into 12 solutions (Corollary 1.3). Independent of the recorded
+    three-kernel replay of the nine Comparator proofs in Solution.lean,
+    FiniteGaussianSearchSpec is separately evaluated via compiled native_decide
+    execution in GaussianCatalan/VerifiedCertificates.lean.
   authors:
     - "Wenhan Xie"
   license: "MIT"
@@ -61,8 +65,9 @@ sources:
     location: "Theorem 1 (classical Catalan equation x^m - y^n = 1 over Z[i] when one exponent is even)"
     relationship: "extends"
     note: >-
-      Classified the 12 classical solutions to x^m - y^n = 1 over Z[i] when at
-      least one of m, n is even, leaving the odd-odd high-exponent regime open.
+      Classified the 12 classical solutions to x^m - y^n = 1 over Z[i] under the
+      assumption that at least one of m, n is even (without treating the odd-odd
+      high-exponent regime or the signed equation).
     author_endorsement: "not-contacted"
   - title: "Arithmetic tensor geometry and the planar two-error bound"
     authors:
@@ -171,12 +176,16 @@ review:
   reviewers:
     - "Wenhan Xie"
   notes: >-
-    Complete human understanding and verification by Wenhan Xie of all top-level
-    definitions (GInt ring operations, norm, units, Bézout coprimality,
-    primality, CoverXGaussianSpec, FiniteGaussianSearchSpec, solution predicates)
-    and all 9 Challenge theorem statements against paper/main.tex, supplemented
-    by AuditAxioms.lean and independent replay across three proof kernels
-    (Lean 4.37.1, con-ron, and nanoda).
+    Independent human review and complete understanding by Wenhan Xie of all
+    mathematical arguments, top-level definitions (GInt ring operations, norm,
+    units, Bézout coprimality, primality, CoverXGaussianSpec,
+    FiniteGaussianSearchSpec, solution predicates), verification scripts, and all
+    9 Challenge theorem statements against paper/main.tex. Separately, the
+    recorded three-kernel replay (Lean 4.37.1, con-ron, and nanoda) verifies the
+    9 selected Comparator proofs in Solution.lean (where CoverXGaussianSpec and
+    FiniteGaussianSearchSpec remain explicit hypotheses in the 3 global
+    theorems), while VerifiedCertificates.lean evaluates FiniteGaussianSearchSpec
+    independently via compiled native_decide.
 
 alignment:
   namespace: "GaussianCatalanChallenge"
@@ -211,17 +220,17 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Unconditional impossibility of epsilon * alpha^3 + delta * beta^p = 1 when 3 does not divide beta"
-    - source: "Theorem 1.1 (Zero high-exponent solutions for all m, n >= 3)"
+    - source: "Theorem 1.1 (Conditional exclusion of high-exponent solutions for all m, n >= 3)"
       lean: "GaussianCatalanChallenge.chal_theorem1_no_high_exponent_gaussian_catalan"
       module: "Challenge"
       status: "proved"
       note: "Pure-kernel proof explicitly parameterized by CoverXGaussianSpec and FiniteGaussianSearchSpec"
-    - source: "Theorem 1.2 (Complete signed classification for all m, n >= 2)"
+    - source: "Theorem 1.2 (Conditional signed classification for all m, n >= 2)"
       lean: "GaussianCatalanChallenge.chal_theorem2_full_signed_gaussian_catalan"
       module: "Challenge"
       status: "proved"
       note: "Pure-kernel proof explicitly parameterized by CoverXGaussianSpec and FiniteGaussianSearchSpec"
-    - source: "Corollary 1.3 (Classical Catalan equation alpha^m - beta^n = 1 for all m, n >= 2)"
+    - source: "Corollary 1.3 (Conditional classification of classical alpha^m - beta^n = 1 for all m, n >= 2)"
       lean: "GaussianCatalanChallenge.chal_corollary1_classical_gaussian_catalan"
       module: "Challenge"
       status: "proved"
