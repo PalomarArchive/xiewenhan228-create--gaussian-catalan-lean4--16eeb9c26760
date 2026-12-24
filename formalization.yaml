@@ -176,7 +176,8 @@ review:
   reviewers:
     - "Wenhan Xie"
   notes: >-
-    Independent human review and complete understanding by Wenhan Xie of all
+    Author verification and complete understanding by the sole author (Wenhan
+    Xie), performed independently of LLM-assisted drafting, covering all
     mathematical arguments, top-level definitions (GInt ring operations, norm,
     units, Bézout coprimality, primality, CoverXGaussianSpec,
     FiniteGaussianSearchSpec, solution predicates), verification scripts, and all
@@ -185,7 +186,7 @@ review:
     9 selected Comparator proofs in Solution.lean (where CoverXGaussianSpec and
     FiniteGaussianSearchSpec remain explicit hypotheses in the 3 global
     theorems), while VerifiedCertificates.lean evaluates FiniteGaussianSearchSpec
-    independently via compiled native_decide.
+    separately via compiled native_decide.
 
 alignment:
   namespace: "GaussianCatalanChallenge"
