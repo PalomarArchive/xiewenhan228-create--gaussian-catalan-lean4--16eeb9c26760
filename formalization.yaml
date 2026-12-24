@@ -69,7 +69,7 @@ sources:
       assumption that at least one of m, n is even (without treating the odd-odd
       high-exponent regime or the signed equation).
     author_endorsement: "not-contacted"
-  - title: "Arithmetic tensor geometry and the planar two-error bound"
+  - title: "Arithmetic tensor geometry"
     authors:
       - "OpenAI"
     type: "paper"

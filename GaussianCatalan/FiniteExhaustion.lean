@@ -1449,9 +1449,9 @@ theorem prop_no_mixed_3_p_spec
     let T1 := ofInt ε * (α ^ (3 : Nat))
     let T2 := ofInt δ * (β ^ p)
     have hf1 : Full3G T1 := full3G_of_unit_mul_pow (isUnitG_ofInt_sign hε) hα (by decide)
-    have hf2 : Full3G T2 := full3G_of_unit_mul_pow (isUnitG_ofInt_sign hδ) hβ (by omega)
+    have hf2 : Full4G T2 := full4G_of_unit_mul_pow (isUnitG_ofInt_sign hδ) hβ (by omega)
     have hprim : PrimitiveSumG T1 T2 (-1) := primitiveSumG_of_eq_one hf1.1 hf2.1 heq
-    have hb206 := (hATG.bound_full3 T1 T2 (-1) hprim hf1 hf2 full3G_neg_one ⟨-1, by decide⟩).1
+    have hb206 := (hATG.bound_full3 T1 T2 (-1) hprim hf1 hf2 full4G_neg_one ⟨-1, by decide⟩).1
     have hnorm_T1 : norm T1 = (norm α) ^ (3 : Nat) := by
       change norm (ofInt ε * (α ^ (3 : Nat))) = (norm α) ^ (3 : Nat)
       rw [norm_mul, (isUnitG_iff_norm_eq_one _).mp (isUnitG_ofInt_sign hε), Int.one_mul, norm_pow]

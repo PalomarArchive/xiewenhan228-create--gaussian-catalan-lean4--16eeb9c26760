@@ -103,7 +103,7 @@ structure CoverXGaussianSpec : Prop where
   bound_full3 :
     ∀ T1 T2 T3 : GInt,
       PrimitiveSumG T1 T2 T3 →
-      Full3G T1 → Full3G T2 → Full3G T3 →
+      Full3G T1 → Full4G T2 → Full4G T3 →
       IsUnitG T3 →
       norm T1 < (2 : Int) ^ (206 : Nat) ∧ norm T2 < (2 : Int) ^ (206 : Nat)
 
@@ -312,7 +312,7 @@ private theorem bridge_coverX (h : CoverXGaussianSpec) : GaussianCatalan.CoverXG
   · intro T1 T2 T3 hprim hf1 hf2 hf3 hu3
     have hu3' : IsUnitG (ofG T3) := (toG_isUnitG_iff (ofG T3)).mpr (by rwa [toG_ofG])
     have hb := h.bound_full3 (ofG T1) (ofG T2) (ofG T3) (ofG_primSum hprim)
-      (ofG_full3G hf1) (ofG_full3G hf2) (ofG_full3G hf3) hu3'
+      (ofG_full3G hf1) (ofG_full4G hf2) (ofG_full4G hf3) hu3'
     rwa [ofG_norm, ofG_norm] at hb
 
 private theorem bridge_searchSpec (h : FiniteGaussianSearchSpec) :

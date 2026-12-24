@@ -291,7 +291,7 @@ structure CoverXGaussianSpec : Prop where
   bound_full3 :
     ∀ T1 T2 T3 : GInt,
       PrimitiveSumG T1 T2 T3 →
-      Full3G T1 → Full3G T2 → Full3G T3 →
+      Full3G T1 → Full4G T2 → Full4G T3 →
       IsUnitG T3 →
       norm T1 < (2 : Int) ^ (206 : Nat) ∧ norm T2 < (2 : Int) ^ (206 : Nat)
 
